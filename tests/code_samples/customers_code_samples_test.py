@@ -177,3 +177,6 @@ def test_customers_remove_code_sample():
         sys.stdout = old_stdout
 
 
+
+
+

@@ -382,6 +382,9 @@ Customers
     # Remove a customer
     client.customers.remove('CU123', params={...})
 
+    # Submit date of birth
+    client.customers.submit_date_of_birth('CU123', params={...})
+
 Customer bank accounts
 ''''''''''''''''''''''''''''''''''''''''''
 

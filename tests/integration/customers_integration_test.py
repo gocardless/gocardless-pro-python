@@ -307,3 +307,48 @@ def test_502_customers_remove_doesnt_retry():
       with pytest.raises(MalformedResponseError):
         response = helpers.client.customers.remove(*fixture['url_params'])
       assert len(rsps.calls) == 1
+
+@responses.activate
+def test_customers_submit_date_of_birth():
+    fixture = helpers.load_fixture('customers')['submit_date_of_birth']
+    helpers.stub_response(fixture)
+    response = helpers.client.customers.submit_date_of_birth(*fixture['url_params'])
+    if fixture['body'].get('customers') is not None and isinstance(fixture['body'].get('customers'), (dict, list)):
+        body = fixture['body']['customers']
+    else:
+        body = fixture['body']
+
+    assert isinstance(response, resources.Customer)
+    assert responses.calls[-1].request.headers.get('Idempotency-Key') is not None
+    assert response.address_line1 == body.get('address_line1')
+    assert response.address_line2 == body.get('address_line2')
+    assert response.address_line3 == body.get('address_line3')
+    assert response.city == body.get('city')
+    assert response.company_name == body.get('company_name')
+    assert response.country_code == body.get('country_code')
+    assert response.created_at == body.get('created_at')
+    assert response.danish_identity_number == body.get('danish_identity_number')
+    assert response.email == body.get('email')
+    assert response.family_name == body.get('family_name')
+    assert response.given_name == body.get('given_name')
+    assert response.id == body.get('id')
+    assert response.language == body.get('language')
+    assert response.metadata == body.get('metadata')
+    assert response.phone_number == body.get('phone_number')
+    assert response.postal_code == body.get('postal_code')
+    assert response.region == body.get('region')
+    assert response.swedish_identity_number == body.get('swedish_identity_number')
+
+def test_timeout_customers_submit_date_of_birth_doesnt_retry():
+    fixture = helpers.load_fixture('customers')['submit_date_of_birth']
+    with helpers.stub_timeout(fixture) as rsps:
+      with pytest.raises(requests.ConnectTimeout):
+        response = helpers.client.customers.submit_date_of_birth(*fixture['url_params'])
+      assert len(rsps.calls) == 1
+
+def test_502_customers_submit_date_of_birth_doesnt_retry():
+    fixture = helpers.load_fixture('customers')['submit_date_of_birth']
+    with helpers.stub_502(fixture) as rsps:
+      with pytest.raises(MalformedResponseError):
+        response = helpers.client.customers.submit_date_of_birth(*fixture['url_params'])
+      assert len(rsps.calls) == 1
