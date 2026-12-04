@@ -152,3 +152,54 @@ class CustomersService(base_service.BaseService):
                                          retry_failures=False)
         return self._resource_for(response)
   
+
+    def submit_date_of_birth(self,identity,params=None, headers=None):
+        """Submit date of birth.
+
+        Submits the date of birth of a customer, in response to a
+        `request_for_information_required`
+        event. Only available to organisations enabled for this by GoCardless,
+        and only with an API key.
+        Returns the customer. Submitting again when a date of birth is already
+        held for the
+        customer also returns 200 and changes nothing, so the event can be
+        handled idempotently.
+        
+        This fails with:
+        
+        - 
+        `date_of_birth_not_requested` if no date of birth has been requested
+        for the customer, or
+        the organisation is not enabled.
+        - 
+        `date_of_birth_request_closed` if the request has finished (answered,
+        expired or cancelled).
+        - 
+        `validation_failed` if the date is in the future or before 1900-01-01.
+        - 
+        an `invalid_api_usage` error (422) on `date_of_birth` if the date is
+        not a valid ISO 8601
+        calendar date (YYYY-MM-DD).
+        - 
+        an `invalid_api_usage` error (400, invalid document structure) if the
+        request contains any
+        field other than `date_of_birth`.
+
+        Args:
+              identity (string): Unique identifier, beginning with "CU".
+              params (dict, optional): Request body.
+
+        Returns:
+              Customer
+        """
+        path = self._sub_url_params('/customers/:identity/date_of_birth', {
+          
+            'identity': identity,
+          })
+        
+        if params is not None:
+            params = {'data': params}
+        response = self._perform_request('POST', path, params, headers,
+                                         retry_failures=False)
+        return self._resource_for(response)
+  
