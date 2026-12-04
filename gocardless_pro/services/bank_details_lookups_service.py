@@ -24,15 +24,35 @@ class BankDetailsLookupsService(base_service.BaseService):
         and
         reachability check are performed.
         
-        For UK or Eurozone-based bank accounts, where an account holder name is
-        provided
+        For UK (Bacs) and Eurozone (SEPA) bank accounts, where an account
+        holder name is provided
         (and an account number, a sort code or an IBAN are already present), we
-        verify that
-        the account holder name and bank account number match the details held
-        by the relevant bank.
+        run Payer Name Verification
+        to check that the account holder name matches the bank account details
+        held by the relevant bank.
         If there is no match, the endpoint will return a 422 - validation error
         on account_holder_name:
         "Account holder name does not match bank account details provided".
+        
+        Otherwise, the result is returned in `payer_name_verification_result`:
+        
+        - `full`: the name matches the name held by the bank.
+        - `close`: the name is a close but not exact match. Whether a name
+        counts as close is decided by the payer's bank, so it can vary from
+        bank to bank.
+        - `cannot_perform_verification`: the check was attempted but could not
+        be completed, for example because the bank does not support it or did
+        not respond in time.
+        - `null`: no check was performed, because the scheme does not support
+        Payer Name Verification or no account holder name was provided.
+        
+        Sandbox: Payer Name Verification is simulated in sandbox rather than
+        run against the bank. To trigger each result, use the test bank details
+        from the testing instructions
+        (https://docs.gocardless.com/docs/developer-resources/scenario-simulators#payer-name-verification)
+        and set `account_holder_name` to `full match`, `close match`, `no
+        match` or `cannot perform verification` (not case sensitive). With any
+        other name, no check is performed.
         
         If your request returns an error
         (https://docs.gocardless.com/docs/api-reference/responses-and-errors)
