@@ -1,6 +1,33 @@
 <!-- This file is generated, please add to it using `knope document-change` in the client-library-templates repo -->
 # Changelog
 
+## 3.29.1 (2026-12-09)
+
+### Fixes
+
+#### Fix the webhook example in the README
+
+The example called `Webhook.parse` and `Webhook.parse_with_meta`, which do not exist, with the
+signature header and secret in the wrong order. It now uses
+`webhooks.parse(body, secret, signature_header)` and `webhooks.parse_with_meta(...)`.
+
+#### Treat a missing or non-ASCII Webhook-Signature header as an invalid signature
+
+Verifying a webhook whose `Webhook-Signature` header was missing (or, in Python, contained
+non-ASCII characters) previously raised a `TypeError`, `ArgumentError` or `NullPointerException`
+rather than the library's invalid signature error, so handlers that only catch the
+invalid signature error returned a 500 instead of 498. These cases are now reported as an
+invalid signature.
+
+In Ruby, `signature_header` may now be `nil`: `.signature_valid?` returns `false` and `.parse`
+raises `InvalidSignatureError`.
+
+#### Reject an empty webhook secret when verifying webhook signatures
+
+Previously, verifying a webhook with an empty secret (for example because the environment
+variable holding it was set but empty) computed the HMAC with an empty key, which anyone
+can do, so a forged webhook would be accepted. An empty secret is now rejected with an error.
+
 ## 3.29.0 (2026-12-04)
 
 ### Features
