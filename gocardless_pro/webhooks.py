@@ -48,13 +48,20 @@ def parse_with_meta(body, webhook_secret, signature_header):
     return WebhookParseResult(events, webhook_id)
 
 def _verify_signature(body, key, expected_signature):
+    if not key:
+        raise ValueError('webhook_secret must not be empty')
+
     digest = hmac.new(
         to_bytes(key),
         to_bytes(body),
         hashlib.sha256
     ).hexdigest()
 
-    if not hmac.compare_digest(expected_signature, digest):
+    # A missing header arrives as None, and compare_digest rejects str arguments
+    # containing non-ASCII characters, so compare as bytes.
+    if (not isinstance(expected_signature, str) or
+            not hmac.compare_digest(expected_signature.encode('utf-8'),
+                                    digest.encode('utf-8'))):
         raise InvalidSignatureError()
 
 def to_bytes(string):

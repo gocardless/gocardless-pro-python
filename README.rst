@@ -96,7 +96,10 @@ and to parse it into Event objects which are easy to work with:
 
 .. code:: python
 
-    import gocardless_pro
+    import os
+
+    from gocardless_pro import webhooks
+    from gocardless_pro.errors import InvalidSignatureError
 
     # When you create a webhook endpoint, you can specify a secret. When GoCardless sends
     # you a webhook, it will sign the body using that secret. Since only you and GoCardless
@@ -111,17 +114,17 @@ and to parse it into Event objects which are easy to work with:
         signature_header = request.headers.get('Webhook-Signature')
 
         try:
-            events = gocardless_pro.Webhook.parse(
+            events = webhooks.parse(
                 request_body,
-                signature_header,
-                webhook_endpoint_secret
+                webhook_endpoint_secret,
+                signature_header
             )
 
             for event in events:
                 print(event.id)
 
             return '', 200
-        except gocardless_pro.errors.InvalidSignatureError:
+        except InvalidSignatureError:
             # The webhook doesn't appear to be genuinely from GoCardless
             return '', 498
 
@@ -132,10 +135,10 @@ If you need to access the webhook ID for debugging purposes, you can use ``parse
 
 .. code:: python
 
-    result = gocardless_pro.Webhook.parse_with_meta(
+    result = webhooks.parse_with_meta(
         request_body,
-        signature_header,
-        webhook_endpoint_secret
+        webhook_endpoint_secret,
+        signature_header
     )
     events = result.events
     webhook_id = result.webhook_id  # e.g. "WB123" - useful for debugging
