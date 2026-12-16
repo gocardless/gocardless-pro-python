@@ -27,6 +27,11 @@ class MandateImportEntry(object):
   
 
     @property
+    def mandate_reference(self):
+        return self.attributes.get('mandate_reference')
+  
+
+    @property
     def processing_errors(self):
         return self.attributes.get('processing_errors')
   
@@ -62,6 +67,8 @@ class MandateImportEntry(object):
         def mandate_import(self):
             return self.attributes.get('mandate_import')
     
+  
+
   
 
   
