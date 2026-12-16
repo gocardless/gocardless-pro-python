@@ -1,6 +1,12 @@
 <!-- This file is generated, please add to it using `knope document-change` in the client-library-templates repo -->
 # Changelog
 
+## 3.30.0 (2026-12-16)
+
+### Features
+
+- add mandate_reference to mandate import entries
+
 ## 3.29.1 (2026-12-09)
 
 ### Fixes
