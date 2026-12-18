@@ -2,5 +2,5 @@
 
 from .client import Client
 
-__version__ = '3.30.0'
+__version__ = '3.31.0'
 
